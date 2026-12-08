@@ -47,6 +47,7 @@ public class MyServer {
             synchronized (MyServer.class) {
                 online.put(username, output);
                 findGroup("Global").addMember(username);
+                leaveGroups("Global", username);
                 for (Group g : groupList) {
                     output.println("GROUP;" + g.getName());   // send existing groups to the new client
                 }
@@ -82,6 +83,7 @@ public class MyServer {
                         Group group = findGroup(data);
                         if (group != null && !group.hasMember(username)) {
                             group.addMember(username);
+                            leaveGroups(group.getName(), username);
                         }
                     }
 
@@ -132,11 +134,11 @@ public class MyServer {
         }
 
         Group group = new Group(name);
-        group.addMember(user);
+        //group.addMember(user);
         groupList.add(group);
 
         broadcast("GROUP;" + name);
-        output.println("MSG;Created and joined " + name);
+        output.println("MSG;New group created: " + name);
     }
 
     private static Group findGroup(String name) {
@@ -144,6 +146,14 @@ public class MyServer {
             if (g.getName().equalsIgnoreCase(name)) return g;
         }
         return null;
+    }
+
+    private static void leaveGroups(String groupName, String user) {
+        for (Group g : groupList) {
+            if (!g.getName().equalsIgnoreCase(groupName) && g.hasMember(user)){
+                g.removeMember(user);
+            }
+        }
     }
 
 }

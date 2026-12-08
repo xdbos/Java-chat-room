@@ -22,6 +22,11 @@ public class Group {
         IO.println(this.name + ": added new member: " + name );
     }
 
+    void removeMember(String name){
+        members.remove(name);
+        IO.println(this.name + ": removed member: " + name );
+    }
+
     String getName(){
         return this.name;
     }

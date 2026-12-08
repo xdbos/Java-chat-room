@@ -38,7 +38,7 @@ public class AppController {
         String group = groupSelect.getValue();
         if (client == null || group.isBlank()) return;
         client.joinGroup(group);
-        messageField.clear();
+        globalChatBox.clear();
     }
 
     @FXML
