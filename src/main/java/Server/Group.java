@@ -1,6 +1,7 @@
 package Server;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -9,6 +10,8 @@ public class Group {
 
     private final String name;
     private final Set<String> members = ConcurrentHashMap.newKeySet();
+
+    private List<String> logs;
 
     Group(String name){
         this.name = name;
@@ -25,5 +28,17 @@ public class Group {
 
     public boolean hasMember(String user) {
         return members.contains(user);
+    }
+
+    public Set<String> getMembers() {
+        return Collections.unmodifiableSet(members);
+    }
+
+    void updateLogs(String msg){
+        logs.add(msg);
+    }
+
+    List<String> getLogs(){
+        return logs;
     }
 }

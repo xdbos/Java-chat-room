@@ -34,6 +34,14 @@ public class AppController {
     }
 
     @FXML
+    private void updateGroupStatus(){
+        String group = groupSelect.getValue();
+        if (client == null || group.isBlank()) return;
+        client.joinGroup(group);
+        messageField.clear();
+    }
+
+    @FXML
     private void connectToServer(){
 
         String name = username.getText().trim();
@@ -69,7 +77,7 @@ public class AppController {
     private void sendMessage() {
         String text = messageField.getText();
         if (client == null || text.isBlank()) return;
-        client.send(text);
+        client.send(groupSelect.getValue()+";", text);
         messageField.clear();
     }
 

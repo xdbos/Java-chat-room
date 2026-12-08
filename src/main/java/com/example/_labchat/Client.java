@@ -58,8 +58,10 @@ public class Client {
         Platform.runLater(() -> controller.updateGlobalChatBox("Disconnected from server"));
     }
 
-    public void send(String message) {
-        if (writer != null) writer.println("MSG;"+message);
+    public void send(String group, String message) {
+        if (writer != null){
+            writer.println("MSG;"+group+message);
+        }
     }
 
     public void disconnect() {
@@ -74,6 +76,10 @@ public class Client {
 
     public void createGroup(String groupName){
         writer.println("CREATE_GROUP;"+groupName);
+    }
+
+    public void joinGroup(String groupName){
+            writer.println("JOIN_GROUP;"+groupName);
     }
 
 

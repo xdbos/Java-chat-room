@@ -8,11 +8,13 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class MyServer {
 
-    private static final List<PrintWriter> clients = new CopyOnWriteArrayList<>();
+    private static final Map<String, PrintWriter> online = new ConcurrentHashMap<>();
     private static final List<Group> groupList = new CopyOnWriteArrayList<>();
 
 
@@ -43,14 +45,14 @@ public class MyServer {
             if (username == null) return;         // left before sending a name
 
             synchronized (MyServer.class) {
-                clients.add(output);
+                online.put(username, output);
                 findGroup("Global").addMember(username);
                 for (Group g : groupList) {
                     output.println("GROUP;" + g.getName());   // send existing groups to the new client
                 }
             }
             IO.println(username + " connected");
-            broadcast("MSG;" + username + " joined the chat");
+            broadcast("MSG;" + username + " is online");
 
             for (String line; (line = input.readLine()) != null; ) {
                 String[] parts = line.split(";", 2);          // split only on the FIRST ;
@@ -58,11 +60,32 @@ public class MyServer {
                 String data = parts.length > 1 ? parts[1] : "";
 
                 switch(type){
-                    case "MSG" -> broadcast("MSG;" + username + ": " + data);
+                    case "MSG" -> {
+                        String[] msg = data.split(";", 2);   // "server" | "hello there"
+                        if (msg.length < 2) {
+                            output.println("ERROR;Bad message format");
+                        } else {
+                            String target = msg[0];          // e.g. "server", "Global", a group name
+                            String text = msg[1];
+                            Group group = findGroup(target);
+
+                            if (group != null) {
+                                broadcastToGroup(group, "MSG;" + username + ": " + text);
+                            }
+
+                        }
+                    }
 
                     case "CREATE_GROUP" -> createGroup(data.trim(), username, output);
 
-                    default -> output.println("ERROR;Unknown command: " + type);
+                    case "JOIN_GROUP" -> {
+                        Group group = findGroup(data);
+                        if (group != null && !group.hasMember(username)) {
+                            group.addMember(username);
+                        }
+                    }
+
+                    default -> output.println("ERROR: Unknown command: " + type);
                 }
 
                 //broadcast(username + ": " + line);
@@ -70,17 +93,27 @@ public class MyServer {
         } catch (IOException e) {
             // connection dropped, handled in finally
         } finally {
-            if (output != null) clients.remove(output);
+            if (output != null) online.remove(username);
             if (username != null) {
                 IO.println(username + " disconnected");
-                broadcast(username + " left the chat");
+                broadcast(username + " is offline");
             }
         }
     }
 
     private static void broadcast(String message) {
-        for (PrintWriter writer : clients) {
+        for (PrintWriter writer : online.values()) {
             writer.println(message);
+        }
+    }
+
+
+    private static void broadcastToGroup(Group group, String message) {
+        for (String member : group.getMembers()) {
+            PrintWriter writer = online.get(member);
+            if (writer != null) {          // null = member is offline, skip
+                writer.println(message);
+            }
         }
     }
 
