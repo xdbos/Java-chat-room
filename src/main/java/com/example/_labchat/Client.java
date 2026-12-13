@@ -1,10 +1,12 @@
 package com.example._labchat;
 
+import Server.Group;
 import javafx.application.Platform;
 
 import java.io.*;
 import java.net.Socket;
 import java.nio.Buffer;
+import java.security.KeyStore;
 import java.util.Scanner;
 
 public class Client {
@@ -14,6 +16,7 @@ public class Client {
     private Socket socket;
     private PrintWriter writer;
     private BufferedReader reader;
+
 
     public Client(AppController controller) {
         this.controller = controller;
@@ -44,6 +47,10 @@ public class Client {
 
                     case "GROUP" -> Platform.runLater(() -> controller.updateGroupSelect(data));
 
+                    case "ONLINE" -> Platform.runLater(() -> controller.userListOnlineUpdate(data));
+
+                    case "OFFLINE" -> Platform.runLater(() -> controller.userListOfflineUpdate(data));
+
                     default -> IO.println("Unknown from server: " + line);
 
                     //add errors later
@@ -72,6 +79,10 @@ public class Client {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getUsername(){
+        return this.username;
     }
 
     public void createGroup(String groupName){

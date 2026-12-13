@@ -9,6 +9,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -46,11 +47,17 @@ public class MyServer {
 
             synchronized (MyServer.class) {
                 online.put(username, output);
+                //output.println("ONLINE;" + username);
+
                 findGroup("Global").addMember(username);
                 leaveGroups("Global", username);
                 for (Group g : groupList) {
                     output.println("GROUP;" + g.getName());   // send existing groups to the new client
                 }
+                for (String user : online.keySet()) {
+                    broadcast("ONLINE;" + user);     // send everyone already online to the new client
+                }
+
             }
             IO.println(username + " connected");
             broadcast("MSG;" + username + " is online");
@@ -99,6 +106,7 @@ public class MyServer {
             if (username != null) {
                 IO.println(username + " disconnected");
                 broadcast(username + " is offline");
+                broadcast("OFFLINE;" + username);
             }
         }
     }

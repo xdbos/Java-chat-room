@@ -1,10 +1,7 @@
 package com.example._labchat;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.util.StringConverter;
 
 import java.io.IOException;
@@ -24,6 +21,7 @@ public class AppController {
 
     @FXML private ComboBox<String> groupSelect;
 
+    @FXML private ListView<String> userList;
 
     private Client client;
 
@@ -31,6 +29,14 @@ public class AppController {
     private void initialize(){
         groupSelect.getItems().add("Global");
         groupSelect.setValue("Global");
+
+        userList.getSelectionModel().selectedItemProperty().addListener((obs, oldUser, newUser) -> {
+            if (newUser == null || client == null) return;
+            if (newUser.equals(client.getUsername())) return;   // clicked yourself, ignore
+
+            IO.println("Selected: " + newUser);
+            // e.g. open a private chat with newUser
+        });
     }
 
     @FXML
@@ -70,6 +76,18 @@ public class AppController {
     void updateGroupSelect(String text) {
         if (!groupSelect.getItems().contains(text)) {
             groupSelect.getItems().add(text);
+        }
+    }
+
+    void userListOnlineUpdate(String text) {
+        if (!userList.getItems().contains(text)) {
+            userList.getItems().add(text);
+        }
+    }
+
+    void userListOfflineUpdate(String text) {
+        if (userList.getItems().contains(text)) {
+            userList.getItems().remove(text);
         }
     }
 

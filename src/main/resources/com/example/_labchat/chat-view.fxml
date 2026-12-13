@@ -14,7 +14,7 @@
       <TextField fx:id="username" layoutX="23.0" layoutY="37.0" prefHeight="25.0" prefWidth="134.0" promptText="Enter username" />
       <TextArea fx:id="globalChatBox" layoutX="183.0" layoutY="37.0" prefHeight="382.0" prefWidth="408.0" />
       <TextField fx:id="messageField" layoutX="183.0" layoutY="431.0" onAction="#sendMessage" prefHeight="43.0" prefWidth="408.0" promptText="Type here to start chatting" />
-      <ListView layoutX="606.0" layoutY="37.0" prefHeight="382.0" prefWidth="168.0" />
+      <ListView fx:id="userList" layoutX="606.0" layoutY="37.0" prefHeight="382.0" prefWidth="168.0" />
       <Label layoutX="606.0" layoutY="14.0" prefHeight="17.0" prefWidth="107.0" text="Connected user" />
       <ComboBox fx:id="groupSelect" layoutX="303.0" layoutY="10.0" onAction="#updateGroupStatus" prefHeight="25.0" prefWidth="168.0" promptText="Channels" />
       <Label layoutX="208.0" layoutY="14.0" prefHeight="17.0" prefWidth="95.0" text="Select a channel:" />

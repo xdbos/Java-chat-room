@@ -27,6 +27,8 @@ public class Group {
         IO.println(this.name + ": removed member: " + name );
     }
 
+
+
     String getName(){
         return this.name;
     }
