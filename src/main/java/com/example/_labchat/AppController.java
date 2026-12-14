@@ -40,6 +40,7 @@ public class AppController {
             if (newUser.equals(client.getUsername())) return;   // clicked yourself, ignore
 
             IO.println("Selected: " + newUser);
+            globalChatBox.clear();
             client.openDM(newUser);
             closeDmButton.setVisible(true);
         });
@@ -124,7 +125,6 @@ public class AppController {
 
     void openPrivateChat(String user) {
         dmTarget = user;
-        globalChatBox.clear();
         updateGlobalChatBox("--- Private chat with " + user + " ---");
 
     }
@@ -134,6 +134,9 @@ public class AppController {
         if (dmTarget == null) return;
         globalChatBox.clear();
         updateGlobalChatBox("--- Left private chat with " + dmTarget + " ---");
+        groupSelect.setValue("Global");
+        client.joinGroup("GLOBAL");
+
         dmTarget = null;
         userList.getSelectionModel().clearSelection();
         closeDmButton.setVisible(false);

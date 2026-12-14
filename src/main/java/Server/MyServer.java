@@ -24,6 +24,9 @@ public class MyServer {
         try (ServerSocket serverSocket = new ServerSocket(portNumber)) {
             IO.println("Server started on port " + portNumber);
             groupList.add(new Group("Global"));
+            Group privateGroup = new Group("DM");
+            privateGroup.setPrivate();
+            groupList.add(privateGroup);
             while (true) {
                 Socket client = serverSocket.accept();
                 new Thread(() -> handleClient(client)).start();
@@ -51,8 +54,15 @@ public class MyServer {
 
                 findGroup("Global").addMember(username);
                 leaveGroups("Global", username);
+                for(String s : findGroup("Global").getLogs()){
+                    output.println("MSG;" + findGroup("Global").getName() + ";"+s);
+
+                }
+
                 for (Group g : groupList) {
-                    output.println("GROUP;" + g.getName());   // send existing groups to the new client
+                    if (!g.isPrivate()) {
+                        output.println("GROUP;" + g.getName());
+                    }
                 }
                 for (String user : online.keySet()) {
                     broadcast("ONLINE;" + user);     // send everyone already online to the new client
@@ -79,6 +89,7 @@ public class MyServer {
 
                             if (group != null) {
                                 broadcastToGroup(group, "MSG;" + group.getName() + ";" + username + ": " + text);
+                                group.updateLogs(username + ": " + text);
                             }
 
                         }
@@ -91,19 +102,29 @@ public class MyServer {
                         if (group != null && !group.hasMember(username)) {
                             group.addMember(username);
                             leaveGroups(group.getName(), username);
+                            for(String s : group.getLogs()){
+                                output.println("MSG;" + group.getName() + ";"+s);
+
+                            }
                         }
                     }
 
                     case "DM_CREATE" -> {
                         String targetUser = data.trim();
+                        findGroup("DM").addMember(username);
+                        leaveGroups(findGroup("DM").getName(), username);
 
                         if (targetUser.equals(username)) {
                             output.println("ERROR;You can't message yourself");
                         } else if (!online.containsKey(targetUser)) {
                             output.println("ERROR;" + targetUser + " is not online");
                         } else {
-                            getOrCreatePrivateGroup(username, targetUser);   // private, both members, no broadcast
+                            Group group = getOrCreatePrivateGroup(username, targetUser);   // private, both members, no broadcast
                             output.println("DM_OPEN;" + targetUser); // tell the client the chat is ready
+
+                            for(String s : group.getLogs()){
+                                output.println("DM;" + targetUser + ";" + s);
+                            }
                         }
                     }
 
@@ -121,6 +142,7 @@ public class MyServer {
                             } else {
                                 Group group = getOrCreatePrivateGroup(username, target);
                                 // later, for the chat log: group.addMessage(username, text);
+                                group.updateLogs(username + ": " + text);
 
                                 PrintWriter targetWriter = online.get(target);
                                 if (targetWriter != null) {

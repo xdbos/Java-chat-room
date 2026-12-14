@@ -12,7 +12,7 @@ public class Group {
     private final Set<String> members = ConcurrentHashMap.newKeySet();
     private boolean isPrivate;
 
-    private List<String> logs;
+    private final List<String> logs = new ArrayList<>();
 
     Group(String name){
         this.name = name;
@@ -36,6 +36,10 @@ public class Group {
         else this.isPrivate=false;
     }
 
+    boolean isPrivate(){
+        return this.isPrivate;
+    }
+
 
 
     String getName(){
@@ -50,7 +54,9 @@ public class Group {
         return Collections.unmodifiableSet(members);
     }
 
-    void updateLogs(String msg){
+
+
+    synchronized void updateLogs(String msg){
         logs.add(msg);
     }
 
