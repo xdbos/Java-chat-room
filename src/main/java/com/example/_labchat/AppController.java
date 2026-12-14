@@ -135,7 +135,7 @@ public class AppController {
         globalChatBox.clear();
         updateGlobalChatBox("--- Left private chat with " + dmTarget + " ---");
         groupSelect.setValue("Global");
-        client.joinGroup("GLOBAL");
+        client.joinGroup("Global");
 
         dmTarget = null;
         userList.getSelectionModel().clearSelection();

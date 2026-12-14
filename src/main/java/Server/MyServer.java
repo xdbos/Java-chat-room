@@ -23,10 +23,22 @@ public class MyServer {
     public void start(final int portNumber) {
         try (ServerSocket serverSocket = new ServerSocket(portNumber)) {
             IO.println("Server started on port " + portNumber);
-            groupList.add(new Group("Global"));
-            Group privateGroup = new Group("DM");
-            privateGroup.setPrivate();
-            groupList.add(privateGroup);
+            groupList.addAll(Logger.load());
+
+            if(findGroup("Global") == null){
+                groupList.add(new Group("Global"));
+            }
+
+            if(findGroup("DM") == null){
+                Group privateGroup = new Group("DM");
+                privateGroup.setPrivate();
+                groupList.add(privateGroup);
+            }
+
+            IO.println("Loaded " + groupList.size() + " groups");
+
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> Logger.save(groupList)));
+
             while (true) {
                 Socket client = serverSocket.accept();
                 new Thread(() -> handleClient(client)).start();
