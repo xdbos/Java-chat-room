@@ -10,11 +10,13 @@ public class Group {
 
     private final String name;
     private final Set<String> members = ConcurrentHashMap.newKeySet();
+    private boolean isPrivate;
 
     private List<String> logs;
 
     Group(String name){
         this.name = name;
+        this.isPrivate = false;
     }
 
     void addMember(String name){
@@ -25,6 +27,13 @@ public class Group {
     void removeMember(String name){
         members.remove(name);
         IO.println(this.name + ": removed member: " + name );
+    }
+
+    void setPrivate(){
+        if(isPrivate==false){
+            this.isPrivate=true;
+        }
+        else this.isPrivate=false;
     }
 
 

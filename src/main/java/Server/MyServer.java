@@ -78,7 +78,7 @@ public class MyServer {
                             Group group = findGroup(target);
 
                             if (group != null) {
-                                broadcastToGroup(group, "MSG;" + username + ": " + text);
+                                broadcastToGroup(group, "MSG;" + group.getName() + ";" + username + ": " + text);
                             }
 
                         }
@@ -91,6 +91,43 @@ public class MyServer {
                         if (group != null && !group.hasMember(username)) {
                             group.addMember(username);
                             leaveGroups(group.getName(), username);
+                        }
+                    }
+
+                    case "DM_CREATE" -> {
+                        String targetUser = data.trim();
+
+                        if (targetUser.equals(username)) {
+                            output.println("ERROR;You can't message yourself");
+                        } else if (!online.containsKey(targetUser)) {
+                            output.println("ERROR;" + targetUser + " is not online");
+                        } else {
+                            getOrCreatePrivateGroup(username, targetUser);   // private, both members, no broadcast
+                            output.println("DM_OPEN;" + targetUser); // tell the client the chat is ready
+                        }
+                    }
+
+                    case "DM" -> {
+                        String[] msg = data.split(";", 2);   // "bob" | "hello there"
+                        if (msg.length < 2) {
+                            output.println("ERROR;Bad message format");
+                        } else {
+                            String target = msg[0];          // the username to send to
+                            String text = msg[1];
+                            if (target.equals(username)) {
+                                output.println("ERROR;You can't message yourself");
+                            } else if (!online.containsKey(target)) {
+                                output.println("ERROR;" + target + " is not online");
+                            } else {
+                                Group group = getOrCreatePrivateGroup(username, target);
+                                // later, for the chat log: group.addMessage(username, text);
+
+                                PrintWriter targetWriter = online.get(target);
+                                if (targetWriter != null) {
+                                    targetWriter.println("DM;" + username + ";" + username + ": " + text);   // receiver: chat with the sender
+                                }
+                                output.println("DM;" + target + ";" + username + ": " + text);              // sender: chat with the receiver
+                            }
                         }
                     }
 
@@ -162,6 +199,20 @@ public class MyServer {
                 g.removeMember(user);
             }
         }
+    }
+
+    private static synchronized Group getOrCreatePrivateGroup(String a, String b) {
+        String name = a.compareTo(b) < 0 ? a + "|" + b : b + "|" + a;   // sorted, so always the same name
+
+        Group group = findGroup(name);
+        if (group == null) {
+            group = new Group(name);
+            group.setPrivate();
+            group.addMember(a);
+            group.addMember(b);
+            groupList.add(group);
+        }
+        return group;
     }
 
 }

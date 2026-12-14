@@ -23,19 +23,25 @@ public class AppController {
 
     @FXML private ListView<String> userList;
 
+    @FXML private Button closeDmButton;
+
     private Client client;
+
+    private String dmTarget = null;   // null = sending to a group
 
     @FXML
     private void initialize(){
         groupSelect.getItems().add("Global");
         groupSelect.setValue("Global");
+        closeDmButton.setVisible(false);
 
         userList.getSelectionModel().selectedItemProperty().addListener((obs, oldUser, newUser) -> {
             if (newUser == null || client == null) return;
             if (newUser.equals(client.getUsername())) return;   // clicked yourself, ignore
 
             IO.println("Selected: " + newUser);
-            // e.g. open a private chat with newUser
+            client.openDM(newUser);
+            closeDmButton.setVisible(true);
         });
     }
 
@@ -45,6 +51,7 @@ public class AppController {
         if (client == null || group.isBlank()) return;
         client.joinGroup(group);
         globalChatBox.clear();
+        dmTarget = null;
     }
 
     @FXML
@@ -90,12 +97,15 @@ public class AppController {
             userList.getItems().remove(text);
         }
     }
-
     @FXML
     private void sendMessage() {
         String text = messageField.getText();
         if (client == null || text.isBlank()) return;
-        client.send(groupSelect.getValue()+";", text);
+        if (dmTarget != null) {
+            client.sendDM(dmTarget, text);                     // DM;bob;text
+        } else {
+            client.send(groupSelect.getValue()+";", text);
+        }
         messageField.clear();
     }
 
@@ -107,6 +117,42 @@ public class AppController {
 
         if (!(groupTitle.isEmpty())) {
             client.createGroup(groupTitle);
+        }
+    }
+
+
+
+    void openPrivateChat(String user) {
+        dmTarget = user;
+        globalChatBox.clear();
+        updateGlobalChatBox("--- Private chat with " + user + " ---");
+
+    }
+
+    @FXML
+    private void closeDm() {
+        if (dmTarget == null) return;
+        globalChatBox.clear();
+        updateGlobalChatBox("--- Left private chat with " + dmTarget + " ---");
+        dmTarget = null;
+        userList.getSelectionModel().clearSelection();
+        closeDmButton.setVisible(false);
+    }
+
+
+
+
+    void receiveGroupMessage(String group, String text) {
+        if (dmTarget == null && group.equals(groupSelect.getValue())) {
+            updateGlobalChatBox(text);
+        }
+    }
+
+    void receiveDm(String partner, String text) {
+        if (partner.equals(dmTarget)) {
+            updateGlobalChatBox(text);
+        } else {
+            updateGlobalChatBox("[new DM from " + partner + "]");
         }
     }
 

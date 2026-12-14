@@ -43,13 +43,27 @@ public class Client {
                 String data = parts.length > 1 ? parts[1] : "";
 
                 switch (type) {
-                    case "MSG" -> Platform.runLater(() -> controller.updateGlobalChatBox(data));
+                    case "MSG" -> {
+                        String[] m = data.split(";", 2);          // "Global" | "bob: hi"
+                        if (m.length == 2) {
+                            Platform.runLater(() -> controller.receiveGroupMessage(m[0], m[1]));
+                        }
+                    }
 
                     case "GROUP" -> Platform.runLater(() -> controller.updateGroupSelect(data));
 
                     case "ONLINE" -> Platform.runLater(() -> controller.userListOnlineUpdate(data));
 
                     case "OFFLINE" -> Platform.runLater(() -> controller.userListOfflineUpdate(data));
+
+                    case "DM_OPEN" -> Platform.runLater(() -> controller.openPrivateChat(data));
+
+                    case "DM" -> {
+                        String[] dm = data.split(";", 2);         // "bob" | "bob: hi"
+                        if (dm.length == 2) {
+                            Platform.runLater(() -> controller.receiveDm(dm[0], dm[1]));
+                        }
+                    }
 
                     default -> IO.println("Unknown from server: " + line);
 
@@ -92,6 +106,20 @@ public class Client {
     public void joinGroup(String groupName){
             writer.println("JOIN_GROUP;"+groupName);
     }
+
+
+
+
+    public void openDM(String target){
+        writer.println("DM_CREATE;"+target);
+    }
+
+    public void sendDM(String target, String text){
+        writer.println("DM;"+target+";"+text);
+    }
+
+
+
 
 
 }
