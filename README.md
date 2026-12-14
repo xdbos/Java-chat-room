@@ -1,4 +1,4 @@
-# 5LabChat
+# Java Chat Room
 
 A multi-user chat application written in Java with a JavaFX client and a plain socket server.
 Users can chat in a global room, create and join group chats, message each other privately,
